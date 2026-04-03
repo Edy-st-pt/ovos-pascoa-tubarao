@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa de Preços — Ovos de Páscoa 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1815;
+    --surface2: #242018;
+    --border: #2e2a22;
+    --gold: #d4a843;
+    --gold-light: #f0cc7a;
+    --cream: #f5efe0;
+    --brown: #7b4f2e;
+    --brown-light: #a06840;
+    --red: #c0392b;
+    --green: #27ae60;
+    --text: #e8dfc8;
+    --text-muted: #8a7d68;
+    --accent1: #e8a838;
+    --accent2: #c97b3a;
+    --accent3: #9b5e28;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(212,168,67,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(168,90,40,0.07) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 1440px; margin: 0 auto; padding: 0 24px 60px; }
+
+  /* HEADER */
+  header {
+    padding: 40px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .header-left { display: flex; flex-direction: column; gap: 6px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(212,168,67,0.1);
+    border: 1px solid rgba(212,168,67,0.3);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 20px;
+    width: fit-content;
+  }
+
+  .badge::before { content: '🥚'; font-size: 13px; }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 4vw, 46px);
+    color: var(--cream);
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 0.3px;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .hstat {
+    text-align: right;
+  }
+  .hstat-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+  .hstat-lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .filter-bar label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .filter-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .chip:hover { border-color: var(--gold); color: var(--gold); }
+
+  .chip.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #000;
+    font-weight: 600;
+  }
+
+  .divider { width: 1px; height: 28px; background: var(--border); }
+
+  select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 6px 12px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  select:focus { border-color: var(--gold); }
+
+  /* GRID LAYOUT */
+  .grid { display: grid; gap: 20px; }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .col-span-2 { grid-column: span 2; }
+  .col-span-3 { grid-column: span 3; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold) 0%, transparent 100%);
+    opacity: 0.4;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:nth-child(2) { animation-delay: 0.07s; }
+  .card:nth-child(3) { animation-delay: 0.14s; }
+  .card:nth-child(4) { animation-delay: 0.21s; }
+  .card:nth-child(5) { animation-delay: 0.28s; }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 4px;
+  }
+
+  .card-heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--cream);
+    margin-bottom: 20px;
+    line-height: 1.2;
+  }
+
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .kpi::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; right: -20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(212,168,67,0.05);
+  }
+
+  .kpi-icon { font-size: 22px; margin-bottom: 10px; }
+  .kpi-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--gold-light);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .kpi-lbl { font-size: 12px; color: var(--text-muted); }
+
+  /* TOP 5 */
+  .top5-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .top5-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .top5-item:hover { border-color: var(--gold); }
+
+  .top5-rank {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--gold);
+    opacity: 0.5;
+    width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .top5-item:nth-child(1) .top5-rank { opacity: 1; }
+  .top5-item:nth-child(2) .top5-rank { opacity: 0.8; }
+  .top5-item:nth-child(3) .top5-rank { opacity: 0.65; }
+
+  .top5-info { flex: 1; }
+  .top5-name { font-size: 14px; font-weight: 600; color: var(--cream); }
+  .top5-detail { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .top5-bar-wrap {
+    flex: 1;
+    background: var(--bg);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .top5-bar {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--brown-light));
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .top5-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 15px;
+    color: var(--gold-light);
+    white-space: nowrap;
+  }
+
+  /* HEAT MAP */
+  .heatmap-wrap { overflow-x: auto; }
+
+  .heatmap-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    min-width: 700px;
+  }
+
+  .heatmap-table th {
+    padding: 8px 10px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .heatmap-table th:first-child { text-align: left; }
+
+  .heatmap-table td {
+    padding: 6px 10px;
+    text-align: center;
+    border-bottom: 1px solid rgba(46,42,34,0.5);
+    font-size: 11px;
+    font-weight: 500;
+    transition: opacity 0.2s;
+  }
+
+  .heatmap-table td:first-child {
+    text-align: left;
+    color: var(--text);
+    font-size: 11.5px;
+    white-space: nowrap;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .heatmap-table tr:hover td { opacity: 0.85; }
+
+  .heat-cell {
+    border-radius: 6px;
+    padding: 5px 8px !important;
+    font-weight: 600 !important;
+    font-size: 10.5px !important;
+  }
+
+  .heat-min { background: rgba(39,174,96,0.25); color: #6ddc9a; }
+  .heat-low { background: rgba(39,174,96,0.12); color: #6ddc9a; }
+  .heat-mid { background: rgba(212,168,67,0.12); color: var(--gold); }
+  .heat-high { background: rgba(192,57,43,0.12); color: #e57b72; }
+  .heat-max { background: rgba(192,57,43,0.28); color: #ff6b5b; }
+  .heat-na { color: var(--border); font-weight: 400 !important; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 3px;
+  }
+
+  .section-sep { height: 8px; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .grid-3 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .col-span-2, .col-span-3 { grid-column: span 1; }
+    .kpi-grid { grid-template-columns: repeat(2,1fr); }
+  }
+
+  @media (max-width: 500px) {
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 26px; }
+  }
+
+  /* Tooltip override */
+  .chartjs-tooltip { pointer-events: none; }
+
+  footer {
+    text-align: center;
+    padding: 24px 0 0;
+    font-size: 11px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <div class="badge">Procon Tubarão · SC · 2026</div>
+      <h1>Ovos de <em>Páscoa</em><br>Pesquisa de Preços</h1>
+      <div class="subtitle">Comparativo entre 9 estabelecimentos · 30 produtos monitorados · Março 2026</div>
+    </div>
+    <div class="header-stats">
+      <div class="hstat">
+        <div class="hstat-val">30</div>
+        <div class="hstat-lbl">Produtos</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">9</div>
+        <div class="hstat-lbl">Mercados</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">R$ 5,78</div>
+        <div class="hstat-lbl">Menor preço</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">R$ 149,99</div>
+        <div class="hstat-lbl">Maior preço</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <label>Marca</label>
+    <div class="filter-chips" id="brandChips">
+      <button class="chip active" data-brand="all">Todas</button>
+      <button class="chip" data-brand="Nestlé">Nestlé</button>
+      <button class="chip" data-brand="Lacta">Lacta</button>
+      <button class="chip" data-brand="Garoto">Garoto</button>
+    </div>
+    <div class="divider"></div>
+    <label>Segmento</label>
+    <select id="segmentFilter">
+      <option value="all">Todos</option>
+      <option value="Ovo Grande">Ovos Grandes (300g+)</option>
+      <option value="Ovo Médio">Ovos Médios (150–300g)</option>
+      <option value="Barra/Caixa">Barras e Caixas</option>
+    </select>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-icon">🟢</div>
+      <div class="kpi-val" id="kpi-min">—</div>
+      <div class="kpi-lbl">Produto mais barato</div>
+    </div>
+    <div class="kpi" style="animation-delay:0.08s">
+      <div class="kpi-icon">🔴</div>
+      <div class="kpi-val" id="kpi-max">—</div>
+      <div class="kpi-lbl">Produto mais caro</div>
+    </div>
+    <div class="kpi" style="animation-delay:0.16s">
+      <div class="kpi-icon">⚖️</div>
+      <div class="kpi-val" id="kpi-avg">—</div>
+      <div class="kpi-lbl">Preço médio geral</div>
+    </div>
+    <div class="kpi" style="animation-delay:0.24s">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-val" id="kpi-diff">—</div>
+      <div class="kpi-lbl">Variação máx. (%)</div>
+    </div>
+  </div>
+
+  <!-- ROW 1: Ranking de preços + Donut -->
+  <div class="grid grid-3" style="margin-bottom:20px">
+    <div class="card col-span-2">
+      <div class="card-title">Visualização 1</div>
+      <div class="card-heading">Ranking de Preços por Produto — Média entre Lojas</div>
+      <div style="margin-bottom:12px; display:flex; gap:8px; align-items:center;">
+        <label style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Ordenar:</label>
+        <select id="sortRanking" style="font-size:11px;">
+          <option value="asc">Menor → Maior</option>
+          <option value="desc">Maior → Menor</option>
+          <option value="alpha">Alfabético</option>
+        </select>
+        <select id="topNFilter" style="font-size:11px;">
+          <option value="all">Todos os produtos</option>
+          <option value="10">Top 10</option>
+          <option value="15">Top 15</option>
+          <option value="20">Top 20</option>
+        </select>
+      </div>
+      <div class="chart-wrap" style="height:360px">
+        <canvas id="rankingChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Visualização 4</div>
+      <div class="card-heading">Distribuição por Segmento</div>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="donutChart"></canvas>
+      </div>
+      <div id="donut-legend" style="margin-top:14px; display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- ROW 2: Comparação por loja (linhas) -->
+  <div class="grid" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-title">Visualização 2</div>
+      <div class="card-heading">Comparação por Loja — Preço Médio por Produto</div>
+      <div style="margin-bottom:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <label style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Produto:</label>
+        <select id="lineProductFilter" style="font-size:11px; max-width:280px;"></select>
+      </div>
+      <div class="chart-wrap" style="height:300px">
+        <canvas id="lineChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3: Heatmap -->
+  <div class="grid" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-title">Visualização 3</div>
+      <div class="card-heading">Mapa de Calor de Preços — Produto × Loja</div>
+      <div class="heatmap-wrap">
+        <table class="heatmap-table" id="heatmapTable"></table>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(39,174,96,0.6)"></div> Mínimo</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(39,174,96,0.25)"></div> Baixo</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(212,168,67,0.4)"></div> Médio</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(192,57,43,0.3)"></div> Alto</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(192,57,43,0.6)"></div> Máximo</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--border)"></div> Não disponível</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 4: Top 5 -->
+  <div class="grid grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-title">Visualização 5</div>
+      <div class="card-heading">Top 5 — Mercados Mais Baratos</div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Baseado na média de todos os preços disponíveis por loja</p>
+      <div class="top5-list" id="top5List"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Bônus</div>
+      <div class="card-heading">Comparação de Lojas — Preço Médio Geral</div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="storeBarChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<footer>
+  Departamento de Defesa do Consumidor — Procon Tubarão/SC &nbsp;·&nbsp;
+  Pesquisa realizada em 18 de março de 2026 &nbsp;·&nbsp;
+  Dashboard gerado para fins informativos
+</footer>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const STORES = ['Komprão','Angeloni','Menegaz','Fort Atacadista','Giassi','Líder Atacadista','Combo','Havan','Americanas'];
+
+const RAW = [
+  { name:'Alpino 349,5g',           brand:'Nestlé', seg:'Ovo Grande',   prices:[79.89,79.99,null,79.90,82.90,70.99,78.90,null,null] },
+  { name:'Kit Kat 338g',            brand:'Nestlé', seg:'Ovo Grande',   prices:[82.99,79.99,null,79.90,82.90,111.99,78.90,null,null] },
+  { name:'Galak 199g',              brand:'Nestlé', seg:'Ovo Médio',    prices:[57.89,56.99,null,57.90,59.90,53.89,56.90,null,null] },
+  { name:'Prestígio 225g',          brand:'Nestlé', seg:'Ovo Médio',    prices:[null,56.99,null,57.90,59.90,53.89,56.90,null,null] },
+  { name:'Nestle Classic 199g',     brand:'Nestlé', seg:'Ovo Médio',    prices:[57.89,56.99,null,57.90,59.90,53.89,56.90,null,null] },
+  { name:'Ferrero Rocher 225g',     brand:'Nestlé', seg:'Ovo Médio',    prices:[114.89,114.99,null,119.89,114.98,112.99,110.90,139.99,114.99] },
+  { name:'Garoto Talento 350g',     brand:'Garoto', seg:'Ovo Grande',   prices:[79.89,79.99,null,79.90,79.90,79.99,76.90,null,null] },
+  { name:'Garoto Serenata 217,7g',  brand:'Garoto', seg:'Ovo Médio',    prices:[57.89,56.99,null,57.90,59.90,55.89,56.90,null,null] },
+  { name:'Garoto Crocante 227g',    brand:'Garoto', seg:'Ovo Médio',    prices:[57.89,56.99,null,57.90,59.90,null,56.90,null,null] },
+  { name:'Garoto Baton Leite 204g', brand:'Garoto', seg:'Ovo Médio',    prices:[74.90,66.99,null,66.90,66.90,55.89,65.90,null,null] },
+  { name:'Lacta ao Leite 157g',     brand:'Lacta',  seg:'Ovo Médio',    prices:[49.90,56.99,65.90,49.90,56.98,51.99,51.98,69.99,54.99] },
+  { name:'Lacta Oreo 239g',         brand:'Lacta',  seg:'Ovo Médio',    prices:[null,58.99,69.98,51.90,56.98,61.99,53.98,69.99,56.99] },
+  { name:'Lacta Favoritos 540g',    brand:'Lacta',  seg:'Ovo Grande',   prices:[119.90,119.99,137.90,119.89,124.98,119.98,119.98,149.99,119.99] },
+  { name:'Lacta Ouro Branco 359g',  brand:'Lacta',  seg:'Ovo Grande',   prices:[77.90,82.99,94.90,74.90,82.98,84.99,77.98,99.99,79.99] },
+  { name:'Lacta Bis Leite 305,4g',  brand:'Lacta',  seg:'Ovo Grande',   prices:[75.90,80.99,91.98,72.90,80.98,82.99,75.98,99.99,77.99] },
+  { name:'Lacta Sonho de Valsa 277g',brand:'Lacta', seg:'Ovo Médio',    prices:[null,58.99,69.98,51.90,58.98,61.99,53.98,69.99,56.99] },
+  { name:'Lacta Laka 162g',         brand:'Lacta',  seg:'Ovo Médio',    prices:[51.90,56.99,65.99,49.90,56.98,59.99,51.98,69.99,54.99] },
+  { name:'Lacta Diamante Negro 163g',brand:'Lacta', seg:'Ovo Médio',    prices:[51.90,56.99,65.98,49.90,56.98,59.99,51.98,69.99,54.99] },
+  { name:'Lacta DN+Laka 494g',      brand:'Lacta',  seg:'Ovo Grande',   prices:[119.90,124.99,137.90,119.89,124.98,119.98,119.98,149.99,119.99] },
+  { name:'Lacta Barbie 166g',       brand:'Lacta',  seg:'Ovo Médio',    prices:[87.90,93.99,105.90,87.89,93.98,94.99,87.98,114.99,89.99] },
+  { name:'Lacta HotWheels 166g',    brand:'Lacta',  seg:'Ovo Médio',    prices:[87.90,93.99,105.90,87.89,89.98,94.99,87.98,114.99,89.99] },
+  { name:'Kinder 150g',             brand:'Nestlé', seg:'Ovo Médio',    prices:[104.89,104.99,105.98,109.89,104.98,104.99,102.98,124.99,104.99] },
+  { name:'Kinder 100g',             brand:'Nestlé', seg:'Ovo Médio',    prices:[79.90,84.90,null,84.90,84.88,84.99,82.98,99.99,84.99] },
+  { name:'Barra Nestlé 80g',        brand:'Nestlé', seg:'Barra/Caixa',  prices:[6.99,10.99,9.98,8.49,7.98,9.19,9.28,9.99,9.99] },
+  { name:'Barra Lacta 80g',         brand:'Lacta',  seg:'Barra/Caixa',  prices:[8.49,9.49,9.98,8.49,8.08,7.89,7.48,null,8.99] },
+  { name:'Barra Garoto 80g',        brand:'Garoto', seg:'Barra/Caixa',  prices:[6.99,8.59,null,6.98,8.58,5.89,6.48,7.99,8.99] },
+  { name:'Caixa Nestlé 251g',       brand:'Nestlé', seg:'Barra/Caixa',  prices:[12.99,14.99,17.98,14.75,19.98,13.99,19.28,14.99,19.99] },
+  { name:'Caixa Lacta 250,6g',      brand:'Lacta',  seg:'Barra/Caixa',  prices:[17.89,14.99,17.98,13.98,19.38,16.99,18.38,19.99,20.99] },
+  { name:'Caixa Garoto 250g',       brand:'Garoto', seg:'Barra/Caixa',  prices:[15.99,14.99,16.99,14.75,18.90,12.88,17.90,18.99,18.99] },
+  { name:'Bis 100,8g',              brand:'Lacta',  seg:'Barra/Caixa',  prices:[5.79,6.99,6.99,5.78,6.28,6.49,6.48,8.99,8.49] },
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let activeBrand = 'all';
+let activeSegment = 'all';
+let sortOrder = 'asc';
+let topN = 'all';
+let charts = {};
+
+function getFiltered() {
+  return RAW.filter(d => {
+    const bOk = activeBrand === 'all' || d.brand === activeBrand;
+    const sOk = activeSegment === 'all' || d.seg === activeSegment;
+    return bOk && sOk;
+  });
+}
+
+function avg(arr) {
+  const v = arr.filter(x=>x!==null);
+  return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null;
+}
+function fmt(v) { return v == null ? '—' : 'R$ '+v.toFixed(2); }
+
+// ─── CHART DEFAULTS ──────────────────────────────────────────────────────────
+Chart.defaults.color = '#8a7d68';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 11;
+
+const gridColor = 'rgba(46,42,34,0.7)';
+
+// ─── COLORS ──────────────────────────────────────────────────────────────────
+const STORE_COLORS = [
+  '#d4a843','#e8a838','#c97b3a','#9b5e28','#7b4f2e',
+  '#a06840','#b87d4a','#6b3a1f','#e0b96a'
+];
+const SEG_COLORS = ['#d4a843','#9b5e28','#7b4f2e'];
+
+// ─── KPI ─────────────────────────────────────────────────────────────────────
+function updateKPIs() {
+  const data = getFiltered();
+  let allPrices = [];
+  data.forEach(d => d.prices.forEach(p=>{ if(p!==null) allPrices.push(p); }));
+  const minP = Math.min(...allPrices);
+  const maxP = Math.max(...allPrices);
+  const avgP = allPrices.reduce((a,b)=>a+b,0)/allPrices.length;
+
+  // max variation per product
+  let maxVar = 0;
+  data.forEach(d => {
+    const v = d.prices.filter(p=>p!==null);
+    if(v.length>1) {
+      const diff = ((Math.max(...v)-Math.min(...v))/Math.min(...v))*100;
+      if(diff>maxVar) maxVar=diff;
+    }
+  });
+  document.getElementById('kpi-min').textContent = fmt(minP);
+  document.getElementById('kpi-max').textContent = fmt(maxP);
+  document.getElementById('kpi-avg').textContent = fmt(avgP);
+  document.getElementById('kpi-diff').textContent = maxVar.toFixed(0)+'%';
+}
+
+// ─── RANKING CHART ───────────────────────────────────────────────────────────
+function buildRankingChart() {
+  let data = getFiltered().map(d => ({ name: d.name, avg: avg(d.prices), brand: d.brand }))
+    .filter(d=>d.avg!==null);
+
+  if(sortOrder==='asc') data.sort((a,b)=>a.avg-b.avg);
+  else if(sortOrder==='desc') data.sort((a,b)=>b.avg-a.avg);
+  else data.sort((a,b)=>a.name.localeCompare(b.name));
+
+  if(topN!=='all') data = data.slice(0, parseInt(topN));
+
+  const brandColor = { 'Nestlé':'#d4a843','Lacta':'#9b5e28','Garoto':'#c97b3a' };
+  const colors = data.map(d => brandColor[d.brand] || '#8a7d68');
+
+  if(charts.ranking) charts.ranking.destroy();
+  const ctx = document.getElementById('rankingChart').getContext('2d');
+  charts.ranking = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.name),
+      datasets: [{
+        data: data.map(d=>d.avg),
+        backgroundColor: colors.map(c=>c+'bb'),
+        borderColor: colors,
+        borderWidth: 1.5,
+        borderRadius: 5,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ' Média: R$ '+ctx.raw.toFixed(2)
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: gridColor },
+          ticks: { callback: v=>'R$ '+v }
+        },
+        y: {
+          grid: { display: false },
+          ticks: { font: { size: 10 } }
+        }
+      }
+    }
+  });
+}
+
+// ─── DONUT CHART ─────────────────────────────────────────────────────────────
+function buildDonutChart() {
+  const segs = ['Ovo Grande','Ovo Médio','Barra/Caixa'];
+  const data = getFiltered();
+  const counts = segs.map(s => data.filter(d=>d.seg===s).length);
+
+  if(charts.donut) charts.donut.destroy();
+  const ctx = document.getElementById('donutChart').getContext('2d');
+  charts.donut = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: segs,
+      datasets: [{
+        data: counts,
+        backgroundColor: SEG_COLORS.map(c=>c+'cc'),
+        borderColor: SEG_COLORS,
+        borderWidth: 2,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      cutout: '68%',
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} produtos` } }
+      }
+    }
+  });
+
+  // Custom legend
+  const leg = document.getElementById('donut-legend');
+  leg.innerHTML = '';
+  segs.forEach((s,i) => {
+    const total = data.filter(d=>d.seg===s).length;
+    const pct = total ? Math.round(total/data.length*100) : 0;
+    leg.innerHTML += `
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+        <div style="width:10px;height:10px;border-radius:3px;background:${SEG_COLORS[i]};flex-shrink:0"></div>
+        <div style="flex:1;color:var(--text)">${s}</div>
+        <div style="color:var(--gold-light);font-weight:600">${total}</div>
+        <div style="color:var(--text-muted);font-size:11px">${pct}%</div>
+      </div>`;
+  });
+}
+
+// ─── LINE CHART ──────────────────────────────────────────────────────────────
+function populateLineProductFilter() {
+  const sel = document.getElementById('lineProductFilter');
+  sel.innerHTML = '';
+  getFiltered().forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d.name; opt.textContent = d.name;
+    sel.appendChild(opt);
+  });
+  buildLineChart();
+}
+
+function buildLineChart() {
+  const sel = document.getElementById('lineProductFilter');
+  const prod = sel ? sel.value : null;
+  const d = RAW.find(r=>r.name===prod);
+  if(!d) return;
+
+  const labels = STORES;
+  const values = d.prices;
+  const colors = values.map(v => v===null ? null : (v===Math.min(...values.filter(x=>x!==null)) ? '#27ae60' : v===Math.max(...values.filter(x=>x!==null)) ? '#c0392b' : '#d4a843'));
+
+  if(charts.line) charts.line.destroy();
+  const ctx = document.getElementById('lineChart').getContext('2d');
+  charts.line = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: d.name,
+        data: values,
+        backgroundColor: values.map(v => v===null ? 'transparent' : (v===Math.min(...values.filter(x=>x!==null)) ? 'rgba(39,174,96,0.3)' : v===Math.max(...values.filter(x=>x!==null)) ? 'rgba(192,57,43,0.3)' : 'rgba(212,168,67,0.25)')),
+        borderColor: values.map(v => v===null ? 'transparent' : (v===Math.min(...values.filter(x=>x!==null)) ? '#27ae60' : v===Math.max(...values.filter(x=>x!==null)) ? '#c0392b' : '#d4a843')),
+        borderWidth: 2,
+        borderRadius: 6,
+        skipNull: true,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ctx.raw===null ? 'Não disponível' : ' R$ '+ctx.raw.toFixed(2) } }
+      },
+      scales: {
+        y: {
+          grid: { color: gridColor },
+          ticks: { callback: v=>'R$ '+v }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+// ─── HEATMAP ─────────────────────────────────────────────────────────────────
+function buildHeatmap() {
+  const data = getFiltered();
+  const table = document.getElementById('heatmapTable');
+  
+  // header
+  let html = '<thead><tr><th>Produto</th>';
+  STORES.forEach(s => { html += `<th>${s.replace(' ','\u00A0')}</th>`; });
+  html += '</tr></thead><tbody>';
+
+  data.forEach(d => {
+    const vals = d.prices.filter(x=>x!==null);
+    const mn = Math.min(...vals), mx = Math.max(...vals), md = (mn+mx)/2;
+    html += `<tr><td title="${d.name}">${d.name}</td>`;
+    d.prices.forEach(p => {
+      if(p===null) { html += '<td class="heat-cell heat-na">—</td>'; return; }
+      let cls = 'heat-mid';
+      const ratio = (p-mn)/(mx-mn||1);
+      if(p===mn) cls='heat-min';
+      else if(ratio<0.25) cls='heat-low';
+      else if(ratio>0.85) cls='heat-max';
+      else if(ratio>0.6) cls='heat-high';
+      html += `<td class="heat-cell ${cls}">${fmt(p)}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+// ─── TOP 5 & STORE BAR ───────────────────────────────────────────────────────
+function buildTop5() {
+  const data = getFiltered();
+  const storeAvgs = STORES.map((s,i) => {
+    const vals = data.map(d=>d.prices[i]).filter(x=>x!==null);
+    return { name:s, avg: vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null, count: vals.length };
+  }).filter(s=>s.avg!==null).sort((a,b)=>a.avg-b.avg);
+
+  const top5 = storeAvgs.slice(0,5);
+  const maxAvg = top5[top5.length-1].avg;
+
+  const el = document.getElementById('top5List');
+  el.innerHTML = '';
+  top5.forEach((s,i) => {
+    const pct = (s.avg/maxAvg)*100;
+    el.innerHTML += `
+      <div class="top5-item">
+        <div class="top5-rank">${i+1}</div>
+        <div class="top5-info">
+          <div class="top5-name">${s.name}</div>
+          <div class="top5-detail">${s.count} produtos · média geral</div>
+        </div>
+        <div class="top5-bar-wrap"><div class="top5-bar" style="width:${pct}%"></div></div>
+        <div class="top5-val">${fmt(s.avg)}</div>
+      </div>`;
+  });
+
+  // Store bar chart
+  const allStore = storeAvgs;
+  if(charts.storeBar) charts.storeBar.destroy();
+  const ctx = document.getElementById('storeBarChart').getContext('2d');
+  charts.storeBar = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: allStore.map(s=>s.name),
+      datasets: [{
+        data: allStore.map(s=>s.avg),
+        backgroundColor: allStore.map((_,i) => i<3 ? 'rgba(39,174,96,0.35)' : i>=allStore.length-2 ? 'rgba(192,57,43,0.35)' : 'rgba(212,168,67,0.25)'),
+        borderColor: allStore.map((_,i) => i<3 ? '#27ae60' : i>=allStore.length-2 ? '#c0392b' : '#d4a843'),
+        borderWidth: 1.5, borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ' Média: R$ '+ctx.raw.toFixed(2) } }
+      },
+      scales: {
+        y: { grid: { color: gridColor }, ticks: { callback: v=>'R$ '+v.toFixed(0) } },
+        x: { grid: { display: false }, ticks: { font:{size:10} } }
+      }
+    }
+  });
+}
+
+// ─── FULL RENDER ─────────────────────────────────────────────────────────────
+function renderAll() {
+  updateKPIs();
+  buildRankingChart();
+  buildDonutChart();
+  populateLineProductFilter();
+  buildHeatmap();
+  buildTop5();
+}
+
+// ─── EVENTS ──────────────────────────────────────────────────────────────────
+document.getElementById('brandChips').addEventListener('click', e => {
+  if(!e.target.classList.contains('chip')) return;
+  document.querySelectorAll('#brandChips .chip').forEach(c=>c.classList.remove('active'));
+  e.target.classList.add('active');
+  activeBrand = e.target.dataset.brand;
+  renderAll();
+});
+
+document.getElementById('segmentFilter').addEventListener('change', e => {
+  activeSegment = e.target.value;
+  renderAll();
+});
+
+document.getElementById('sortRanking').addEventListener('change', e => {
+  sortOrder = e.target.value;
+  buildRankingChart();
+});
+
+document.getElementById('topNFilter').addEventListener('change', e => {
+  topN = e.target.value;
+  buildRankingChart();
+});
+
+document.getElementById('lineProductFilter').addEventListener('change', buildLineChart);
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+renderAll();
+</script>
+</body>
+</html>
